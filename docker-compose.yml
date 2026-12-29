@@ -1,0 +1,18 @@
+# Werewolf without a game master. Put it behind HTTPS (a reverse proxy or a tunnel) before sharing the link.
+services:
+  web:
+    build: ./web
+    image: werewolf-web:local
+    container_name: werewolf
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SITE_HOST: ${SITE_HOST:-}                    # e.g. werewolf.example.org; unset = same host as the request
+      TRUST_PROXY_HEADER: ${TRUST_PROXY_HEADER:-}  # e.g. Cf-Connecting-Ip or X-Real-Ip, only behind a proxy that sets it
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 128m
+    pids_limit: 700
