@@ -62,6 +62,14 @@ Starts a throwaway server and plays 60 random full games over HTTP (checking tha
 every game ends), tests timers, kick/leave/abort/play again, auth and a solo game with bots, then renders every
 recorded view through `app.js` in a small DOM shim, in both languages.
 
+`GET /healthz` answers `{"ok": true, "playing": N}`: N games are under way (past the lobby, someone connected or
+active in the last 10 minutes). A restart ends them, so an automatic deploy can wait for `playing` to reach 0.
+
+## Contributing
+
+`main` is protected: changes go through a pull request, and the **CI** workflow (`tests` job: the suite above plus a
+Docker build) must pass before merging.
+
 ## License
 
 MIT

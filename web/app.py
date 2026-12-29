@@ -635,7 +635,13 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/healthz":
-            return self.send_json(200, {"ok": True})
+            # "playing": games past the lobby with someone connected or active in the last 10 minutes; a deploy
+            # (restart) ends them, so a deploy script can wait for 0
+            with COND:
+                t = now()
+                playing = sum(1 for r in ROOMS.values() if r["phase"] not in ("lobby", "end")
+                              and (any(p["conn"] for p in r["players"].values()) or t - r["touched"] < 600))
+            return self.send_json(200, {"ok": True, "playing": playing})
         if u.path == "/api/stream":
             return self.stream(parse_qs(u.query))
         name = "index.html" if u.path in ("/", "/index.html") else u.path.removeprefix("/static/")
