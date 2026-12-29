@@ -30,6 +30,8 @@ for _ in range(5):
 v = view(solo); assert sum(p["bot"] for p in v["players"]) == 5 and v["settings"]["roles"]["werewolf"] == 2
 act(solo, "settings", settings={"night": 0, "discuss": 0, "vote": 0})
 assert act(solo, "start")[0] == 200
+_c = http.client.HTTPConnection(HOST, PORT, timeout=5); _c.request("GET", "/healthz")
+assert json.loads(_c.getresponse().read())["playing"] >= 1          # a deploy script waits for 0
 t0 = time.time()
 while time.time() - t0 < 120:
     v = view(solo)
